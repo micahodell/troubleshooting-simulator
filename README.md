@@ -1,67 +1,56 @@
 # ZeroToSCADA Simulator
 
-**A hands-on troubleshooting trainer for people who want to get into SCADA and industrial automation.**
+A troubleshooting trainer for people trying to get into SCADA. You get an alarm, chase it from the SCADA screen down to the PLC, fix the real problem, then go back and check that the alarm cleared. Think TryHackMe, but for industrial controls.
 
-You get an alarm. Something in the plant isn't running. You open the SCADA screen, follow the trail down to the PLC, find the real cause, fix it, and go back to check that the alarm clears.
+<!-- days:start -->Day 1 of building this<!-- days:end -->
 
-Think TryHackMe, but for OT.
+## Who made what
 
-> **Status:** early MVP, under active development. The monitor shell, the SCADA and PLC screens, and the first example room work. The real training content is still being written. See the [roadmap](#roadmap).
+The idea, the design and the way the project is structured are mine. So is every troubleshooting scenario. I'm writing those from faults I've actually seen, because that's the part a trainer lives or dies on.
 
-<!-- Add a screenshot or GIF here. A 20-second clip of Room 1 start to finish is worth more than any paragraph below. -->
-<!-- ![Room 1 walkthrough](docs/room1.gif) -->
+The interface and the code were built with Claude (Anthropic), working from my design and my direction. I review what it gives me and decide what ships, but I didn't type every line myself.
 
----
+Room 1 (P-101 Won't Start) is a simple example I'm using to build and test the engine. The real rooms come next.
 
-## Why I'm building this
+## Where it's at
 
-I work in OT as a systems administrator. When I started trying to learn SCADA properly, I noticed a gap: there's plenty of material on *what* a tag or a PLC is, but very little where you can actually sit in front of a broken system and work out what's wrong.
+Early MVP. The monitor frame, the SCADA screen, the PLC screen and one example room work. The training content is what I'm writing now, so don't expect a finished course yet.
 
-In the field, nobody hands you a lesson. You get a vague complaint ("the pump won't start") and a few screens. The skill is knowing where to look and what to rule out. That's what I want this to teach.
+<!-- Screenshot or short GIF of Room 1 goes here -->
 
-I'm also building it for the [ZeroToSCADA](#) YouTube channel, where I'll walk through each room and explain the thinking behind it.
+## Why I'm building it
+
+I work in OT as a systems administrator. When I started learning SCADA seriously, I found plenty of material explaining what a tag is or what a PLC does, and almost nothing where you sit in front of something broken and have to work out why.
+
+On a real job nobody gives you a lesson. Someone says "the pump won't start" and you get a few screens. The skill is knowing where to look and what to rule out. I wanted a place to practice that.
+
+It's also the project behind my YouTube channel, ZeroToSCADA, where I'll walk through each room and explain how I'd think about it.
 
 ## How it works
 
-The whole app lives inside a retro-modern computer monitor, with a simple desktop dock at the bottom. Inside the monitor there are two screens, and you move between them the way you would on a real job:
+Everything runs inside a computer monitor on your screen, with a small desktop dock at the bottom. Inside there are two screens and you switch between them the way you would at work.
 
-**1. The SCADA screen** (Ignition-style)
-Where the problem shows up. You'll see alarms, a tag browser, and gateway and device status. This is where you start, and where you end up to confirm the fix.
+The SCADA screen is where problems show up. It has alarms, a tag browser and gateway and device status. It looks like Ignition, but it's my own interface.
 
-**2. The PLC screen**
-Where the problem usually lives. You get ladder logic with live power flow, I/O registers, and network and comms status. You trace the fault to its root cause and fix it here.
+The PLC screen is where problems usually live. It shows ladder logic with live power flow, the I/O registers and basic network info.
 
-Both screens read from one shared simulation state, so they always agree. If you fix something in the PLC, the SCADA screen reacts, just like a real plant.
+Both screens read from the same simulated state. Fix something on the PLC and the SCADA screen reacts, the same way a real plant would.
 
-### A room, start to finish
+A room goes like this:
 
-1. You read a short briefing, the way an operator would report it.
-2. You see the symptom in SCADA, for example a pump that ignores its start command.
-3. You use "Trace to PLC" to jump to the matching register and rung.
-4. You find what's actually wrong, such as an open permissive in the run rung.
-5. You fix the root cause. Forcing outputs to make the symptom go away is the wrong answer, and the room tells you so.
-6. You switch back to SCADA and confirm the alarm cleared.
+1. You read a short report from an operator.
+2. You see the symptom in SCADA.
+3. You jump to the matching spot in the PLC.
+4. You work out what's really wrong and fix that.
+5. You go back to SCADA and confirm the alarm is gone.
 
-## What you'll practice
+Forcing an output to make the symptom disappear counts as a fail. The room tells you why.
 
-- Following a SCADA alarm down to a PLC register
-- Reading ladder logic and finding the contact that's blocking the output
-- Telling a tag problem from a PLC problem from a network problem
-- Basic OT networking faults, like IP and subnet mismatches
-- Not forcing your way out of a problem
+## How rooms are written
 
-## How rooms are built
+Each room is one JSON file. The app has no scenario hardcoded in it. It just reads the file. A room lists the SCADA tags and alarms, the PLC registers and rungs, the network layout, whatever is broken at the start, the actions a player can take (including wrong ones), and the win condition.
 
-Every room is a single JSON file. The app doesn't hardcode any scenario; it just reads the file and runs it. A room defines:
-
-- **SCADA tags and alarms**: what the operator sees
-- **PLC registers and rungs**: what the controller is doing
-- **Network layout**: which device lives at which IP
-- **Faults**: what's broken at the start
-- **Actions**: what the player can do about it, including wrong turns
-- **A win condition**: how the room knows you actually fixed it
-
-A trimmed example:
+Here's a trimmed piece of Room 1:
 
 ```json
 {
@@ -84,83 +73,55 @@ A trimmed example:
 }
 ```
 
-The full schema is in [`docs/room-schema.md`](docs/room-schema.md). It's built so that writing a new room doesn't mean touching any app code.
+The goal is that writing a new room never means touching app code.
 
-## Who made what
+## Getting the troubleshooting right
 
-I want to be upfront about this.
+A trainer that teaches the wrong fix is worse than none. So I want people who work with these systems to look at each room before I call it done, and I'll credit them in the room's file.
 
-**The concept, architecture and training content are mine.** I came up with the idea: a rooms-based trainer, the monitor frame, and the SCADA-to-PLC workflow. I decided how the app should be structured, and I'm writing every troubleshooting scenario myself based on how these systems actually fail.
+I also want to ask people in the field what a beginner should be able to diagnose by the end of their first year. I'm one person with one set of experience, and that's not enough to decide what goes in.
 
-**The interface and code were built with AI assistance.** I used [Claude](https://claude.ai) (by Anthropic) to turn my design and concept into the front-end and engine code. I direct it, review the results and decide what ships, but I didn't hand-write every line.
+## What's next
 
-**The scenarios are not AI-generated.** That's the part that matters most for a training tool, and it's where I'm putting most of my effort.
+- Clean up the shared state and add tests
+- Write the first batch of real rooms
+- Network faults, like an IP or subnet mismatch
+- Rooms where a tag looks healthy but is reading the wrong data
+- Show reviewer credits at the end of each room
+- Later on, more Ignition-specific work: gateway, OPC connections, scripting
 
-**The first room is an example.** Room 1 (P-101 Won't Start) is a working example used to build and test the engine. It's a simple, common kind of fault. The rooms that follow will come from real problems.
+## Running it
 
-## Validation and community input
-
-A trainer is only worth using if the troubleshooting in it is correct. Here's how I'm handling that:
-
-- **Professional review.** Every room should be reviewed by someone who works with these systems before it's marked as released. Reviewers are credited in the room's file and shown at the end of the room.
-- **Asking the field what beginners need.** I'm one person with one set of experience. I want to ask people who work in OT, controls, integration and maintenance what a new person should be able to diagnose by the end of their first year, and use that to decide which rooms get built first.
-
-If you work in this field and want to review a room or suggest one, see [Contributing](#contributing).
-
-## Roadmap
-
-- [x] Monitor shell, dock and screen switching
-- [x] SCADA view (tag browser, alarms, gateway status)
-- [x] PLC view (ladder power flow, I/O registers, network info)
-- [x] Room engine reading from JSON
-- [x] Room 1 as a working example
-- [ ] Shared state store cleanup and tests
-- [ ] First batch of real rooms, written from field experience
-- [ ] Network faults (IP and subnet mismatch, link down)
-- [ ] "Good quality, wrong data" style rooms (address mapping and scaling problems)
-- [ ] Reviewer credits shown at the end of each room
-- [ ] Room progress tracking
-- [ ] Room list driven by community suggestions
-- [ ] Later: more Ignition-specific troubleshooting (gateway, OPC connections, scripting)
-
-## Run it locally
-
-> Update this section once the build is final.
+I'll fill this in once the build settles.
 
 ```bash
-git clone https://github.com/<your-username>/<repo-name>.git
-cd <repo-name>
+git clone https://github.com/<username>/<repo>.git
+cd <repo>
 # install and start commands go here
 ```
 
-Then open the local address it prints. Room files live in `rooms/`.
+## Helping out
 
-## Contributing
+The most useful thing you can give me is knowledge, not code.
 
-I'd love help, and the most useful kind is knowledge, not code.
+If you work in controls, SCADA or maintenance, you can review a room and tell me what a real plant would do differently, suggest a fault a newer person should know how to work through, or tell me what's missing. Please strip out any plant, company or process details that aren't yours to share. Open an issue for any of it.
 
-**If you work in OT, controls, SCADA or maintenance:**
-- **Review a room.** Check that the symptoms, the diagnosis and the fix are realistic. Tell me what a real plant would do differently.
-- **Suggest a room.** Describe a fault you've seen that a newer person should know how to work through. Remove any plant, company or process details that aren't yours to share.
-- **Tell me what's missing.** Open an issue and describe what a beginner should be able to do.
+If you write code, open an issue first so we can talk it through. Making the engine easier to test is a good place to start.
 
-**If you write code:** open an issue first so we can talk about it. A good first area is making the engine easier to test.
+## Things to know
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the review checklist.
+This is a training simulator. Don't use anything here as a guide for working on a live system, and follow your own site's procedures and lockout/tagout rules.
 
-## Important notes
+Everything in the rooms is made up. Please don't submit anything from a real facility.
 
-- **This is a training simulator, not a real control system.** Never use anything here as a guide for changing a live plant. Follow your own site's procedures, lockout/tagout and safety rules.
-- **No real plant data.** Everything in the rooms is made up. Please don't submit anything from a real facility.
-- **Not affiliated with Inductive Automation.** "Ignition" is a trademark of Inductive Automation. The SCADA screen here is an original, Ignition-style interface made for learning, and it isn't their software.
+Ignition is a trademark of Inductive Automation. This project isn't affiliated with them. The SCADA screen is my own interface, built for learning.
 
-## About
+## About me
 
-I'm Micah, an OT systems administrator. I'm building this in the open while I learn and teach. If this helps you, or you think a room is wrong, I want to hear about it.
+I'm Micah, an OT systems administrator. I'm building this in public while I learn and teach. If something here helps you, or a room is wrong, I'd like to hear about it.
 
-- YouTube: ZeroToSCADA <!-- add link -->
-- LinkedIn: <!-- add link -->
+YouTube: ZeroToSCADA <!-- add link -->
 
 ## License
 
-<!-- Choose one. MIT is a common choice for code. Consider a separate license for the room content if you want to control how the scenarios are reused. -->
+MIT. See [LICENSE](LICENSE).
