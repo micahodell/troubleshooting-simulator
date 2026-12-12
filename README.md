@@ -120,7 +120,7 @@ Ignition is a trademark of Inductive Automation. This project isn't affiliated w
 
 I'm Micah, an OT systems administrator. I'm building this in public while I learn and teach. If something here helps you, or a room is wrong, I'd like to hear about it.
 
-YouTube: ZeroToSCADA [<!-- add link -->](https://www.youtube.com/@ZeroToSCADA)
+YouTube: <a href="https://www.youtube.com/@ZeroToSCADA">ZeroToSCADA</a>
 
 ## License
 
