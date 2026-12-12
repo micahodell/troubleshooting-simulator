@@ -1,0 +1,46 @@
+name: Update day counter
+
+on:
+  schedule:
+    - cron: "10 5 * * *"   # once a day, shortly after midnight Indiana time
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out today's day number and update README.md
+        env:
+          START_DATE: "2026-12-11"   # Day 1. Change this if you want a different start.
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from datetime import datetime, date
+          from zoneinfo import ZoneInfo
+
+          start = date.fromisoformat(os.environ["START_DATE"])
+          today = datetime.now(ZoneInfo("America/Indianapolis")).date()
+          day = (today - start).days + 1
+
+          text = open("README.md", encoding="utf-8").read()
+          pattern = r"(<!-- days:start -->).*?(<!-- days:end -->)"
+          new = re.sub(pattern, rf"\g<1>Day {day} of building this\g<2>", text, flags=re.S)
+
+          if new != text:
+              open("README.md", "w", encoding="utf-8").write(new)
+          PY
+
+      - name: Commit if it changed
+        run: |
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "Update day counter"
+            git push
+          fi
