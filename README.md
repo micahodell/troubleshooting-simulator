@@ -92,7 +92,7 @@ I also want to ask people in the field what a beginner should be able to diagnos
 
 ## Running it
 
-I'll fill this in once the build settles.
+I'll fill this in once the build is completed.
 
 ```bash
 git clone https://github.com/<username>/<repo>.git
